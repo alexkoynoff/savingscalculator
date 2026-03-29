@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Retirement Readiness Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            background: #f5f5f5;
+            color: #111;
+        }
+
+        .app {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            margin: 0 0 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .step {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .step-header {
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: #f0fbfc;
+        }
+
+        .step-header span {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step-header small {
+            font-size: 13px;
+            color: #555;
+            margin-left: 6px;
+            font-weight: 400;
+        }
+
+        .step-header::after {
+            content: "›";
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .step-header.open::after {
+            transform: rotate(90deg);
+        }
+
+        .step-body-wrapper {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease;
+        }
+
+        .step-body {
+            padding: 10px 12px 14px;
+            border-top: 1px solid #eee;
+        }
+
+        .step-description {
+            font-size: 13px;
+            color: #555;
+            margin: 0 0 10px;
+        }
+
+        .field-group {
+            margin-bottom: 10px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .field-input.readonly {
+            background: #f3f3f3;
+        }
+
+        .field-error {
+            font-size: 11px;
+            color: #c62828;
+            min-height: 12px;
+            margin-top: 2px;
+        }
+
+        .totals-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 4px;
+            background: #eef4ff;
+            font-size: 13px;
+        }
+
+        .totals-label {
+            font-weight: 500;
+            color: #123;
+        }
+
+        .totals-value {
+            font-weight: 700;
+            font-size: 15px;
+            margin-top: 2px;
+        }
+
+        .results-main-number {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .results-sub-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #123;
+            margin-top: 2px;
+        }
+
+        .footer-note {
+            font-size: 11px;
+            color: #777;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <h1>Retirement Readiness Calculator</h1>
+        <p class="subtitle"> Walk through each step, then see your estimated annual and monthly savings needed in Step 7. </p>
+        <!-- STEP 1 -->
+        <div class="step">
+            <div class="step-header" data-step="1">
+                <span>Step 1 <small>Timing</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Enter your current age and the age you want to retire. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="currentAge">Current age</label>
+                        <input id="currentAge" class="field-input numeric-input" data-type="integer" />
+                        <div class="field-error" id="error-currentAge"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="retirementAge">Target retirement age</label>
+                        <input id="retirementAge" class="field-input numeric-input" data-type="integer" />
+                        <div class="field-error" id="error-retirementAge"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 2 -->
+        <div class="step">
+            <div class="step-header" data-step="2">
+                <span>Step 2 <small>Retirement expenses</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Estimate your annual retirement spending. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="annualExpenses">Annual retirement expenses</label>
+                        <input id="annualExpenses" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-annualExpenses"></div>
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-label"> Your estimated annual retirement expenses </div>
+                        <div class="totals-value" id="display-annualExpenses">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 3 -->
+        <div class="step">
+            <div class="step-header" data-step="3">
+                <span>Step 3 <small>Retirement income</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Enter your expected non-investment portfolio annual income sources in retirement. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="socialSecurity">Social Security</label>
+                        <input id="socialSecurity" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-socialSecurity"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="pension">Pension</label>
+                        <input id="pension" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-pension"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="annuity">Annuity</label>
+                        <input id="annuity" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-annuity"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="realEstateIncome">Real estate income</label>
+                        <input id="realEstateIncome" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-realEstateIncome"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="otherIncome">Other income</label>
+                        <input id="otherIncome" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-otherIncome"></div>
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-label"> Total expected annual retirement income </div>
+                        <div class="totals-value" id="display-totalIncome">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 4 -->
+        <div class="step">
+            <div class="step-header" data-step="4">
+                <span>Step 4 <small>Annual gap</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Your annual gap is your expenses minus your income. </p>
+                    <div class="totals-box">
+                        <div class="totals-label">Estimated annual gap</div>
+                        <div class="totals-value" id="display-gap">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 5 -->
+        <div class="step">
+            <div class="step-header" data-step="5">
+                <span>Step 5 <small>Rule-of-thumb portfolio</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Multiply your annual gap by a factor (default 25) to estimate the portfolio needed today. Based on the 4% Rule of Thumb. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="multiplier">Multiplier</label>
+                        <input id="multiplier" class="field-input numeric-input" data-type="number" value="25" />
+                        <div class="field-error" id="error-multiplier"></div>
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-label">Portfolio needed today</div>
+                        <div class="totals-value" id="display-portfolioToday">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 6 -->
+        <div class="step">
+            <div class="step-header" data-step="6">
+                <span>Step 6 <small>Inflation adjustment</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Adjust your portfolio target for inflation. A dollar today is worth more than the same dollar in the future. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="inflationRate">Inflation rate</label>
+                        <input id="inflationRate" class="field-input numeric-input" data-type="percent" />
+                        <div class="field-error" id="error-inflationRate"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="yearsToRetirement">Years to retirement</label>
+                        <input id="yearsToRetirement" class="field-input readonly" readonly />
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-label"> Inflation-adjusted portfolio needed </div>
+                        <div class="totals-value" id="display-portfolioInflated">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 7 -->
+        <div class="step">
+            <div class="step-header" data-step="7">
+                <span>Step 7 <small>Estimated savings needed</small>
+                </span>
+            </div>
+            <div class="step-body-wrapper">
+                <div class="step-body">
+                    <p class="step-description"> Calculate how much you need to save annually and monthly. </p>
+                    <div class="field-group">
+                        <label class="field-label" for="assumedReturn">Assumed annual rate of return</label>
+                        <input id="assumedReturn" class="field-input numeric-input" data-type="percent" />
+                        <div class="field-error" id="error-assumedReturn"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="currentInvestments">Current value of investments</label>
+                        <input id="currentInvestments" class="field-input numeric-input" data-type="currency" />
+                        <div class="field-error" id="error-currentInvestments"></div>
+                    </div>
+                    <div class="totals-box">
+                        <div class="totals-label">Estimated annual savings needed</div>
+                        <div class="results-main-number" id="result-annual">$0</div>
+                        <div class="results-sub-number" id="result-monthly"> $0 per month </div>
+                    </div>
+                    <p class="footer-note"> This calculator is for educational purposes only. Consult with a financial professional. The calculator is a simple calculation that does not factor in taxes, investment strategy, and any other specific to your situation items. Investing carries risk and past performance does not guarantee future results. </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Collapsibles
+        document.querySelectorAll(".step-header").forEach(header => {
+            const wrapper = header.nextElementSibling;
+            if (header.dataset.step === "1") {
+                header.classList.add("open");
+                wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+            }
+            header.addEventListener("click", () => {
+                const open = header.classList.contains("open");
+                if (open) {
+                    header.classList.remove("open");
+                    wrapper.style.maxHeight = "0px";
+                } else {
+                    header.classList.add("open");
+                    wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+                }
+            });
+            window.addEventListener("resize", () => {
+                if (header.classList.contains("open")) {
+                    wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+                }
+            });
+        });
+        // Helpers
+        function parseNumberFromFormatted(v) {
+            if (!v) return 0;
+            v = v.toString().replace(/[^0-9.-]/g, "");
+            const n = parseFloat(v);
+            return isNaN(n) ? 0 : n;
+        }
+
+        function formatCurrency(n) {
+            if (!isFinite(n)) n = 0;
+            return "$" + n.toLocaleString("en-US", {
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatPercent(n) {
+            if (!isFinite(n)) n = 0;
+            return n.toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            }) + "%";
+        }
+
+        function formatInteger(n) {
+            if (!isFinite(n)) n = 0;
+            return Math.round(n).toString();
+        }
+
+        function formatPlain(n) {
+            if (!isFinite(n)) n = 0;
+            return n.toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            });
+        }
+
+        function setError(id, msg) {
+            const e = document.getElementById("error-" + id);
+            const input = document.getElementById(id);
+            if (!e || !input) return;
+            e.textContent = msg || "";
+            if (msg) input.style.borderColor = "#c62828";
+            else input.style.borderColor = "#ccc";
+        }
+
+        function validateInteger(id, min, max) {
+            const el = document.getElementById(id);
+            const raw = el.value;
+            const n = parseNumberFromFormatted(raw);
+            if (!raw.trim()) {
+                setError(id, "");
+                return null;
+            }
+            if (!Number.isFinite(n) || !Number.isInteger(n)) {
+                setError(id, "Enter a whole number.");
+                return null;
+            }
+            if (n < min || n > max) {
+                setError(id, `Enter between ${min} and ${max}.`);
+                return null;
+            }
+            setError(id, "");
+            return n;
+        }
+
+        function validateNonNegative(id) {
+            const el = document.getElementById(id);
+            const raw = el.value;
+            const n = parseNumberFromFormatted(raw);
+            if (!raw.trim()) {
+                setError(id, "");
+                return null;
+            }
+            if (!Number.isFinite(n)) {
+                setError(id, "Enter a valid number.");
+                return null;
+            }
+            if (n < 0) {
+                setError(id, "Enter 0 or higher.");
+                return null;
+            }
+            setError(id, "");
+            return n;
+        }
+
+        function validatePercent(id) {
+            const el = document.getElementById(id);
+            const raw = el.value;
+            const n = parseNumberFromFormatted(raw);
+            if (!raw.trim()) {
+                setError(id, "");
+                return null;
+            }
+            if (!Number.isFinite(n)) {
+                setError(id, "Enter a valid percentage.");
+                return null;
+            }
+            if (n < 0 || n > 100) {
+                setError(id, "Enter 0–100%.");
+                return null;
+            }
+            setError(id, "");
+            return n;
+        }
+
+        function getNumericValue(id) {
+            const el = document.getElementById(id);
+            if (!el) return 0;
+            return parseNumberFromFormatted(el.value);
+        }
+        // Wire numeric inputs
+        document.querySelectorAll(".numeric-input").forEach(input => {
+            const type = input.dataset.type;
+            input.addEventListener("focus", () => {
+                const raw = input.value;
+                if (!raw) return;
+                const n = parseNumberFromFormatted(raw);
+                if (type === "currency" || type === "percent" || type === "number") {
+                    input.value = n || "";
+                }
+            });
+            input.addEventListener("blur", () => {
+                const raw = input.value;
+                if (!raw.trim()) {
+                    input.value = "";
+                    setError(input.id, "");
+                    updateAll();
+                    return;
+                }
+                const id = input.id;
+                if (type === "integer") {
+                    const v = validateInteger(id, 0, 120);
+                    if (v !== null) input.value = formatInteger(v);
+                } else if (type === "currency") {
+                    const v = validateNonNegative(id);
+                    if (v !== null) input.value = formatCurrency(v);
+                } else if (type === "percent") {
+                    const v = validatePercent(id);
+                    if (v !== null) input.value = formatPercent(v);
+                } else if (type === "number") {
+                    const v = validateNonNegative(id);
+                    if (v !== null) input.value = formatPlain(v);
+                }
+                updateAll();
+            });
+            input.addEventListener("input", () => {
+                const id = input.id;
+                if (type === "integer") validateInteger(id, 0, 120);
+                else if (type === "currency") validateNonNegative(id);
+                else if (type === "percent") validatePercent(id);
+                else if (type === "number") validateNonNegative(id);
+                updateAll();
+            });
+        });
+
+        function updateAll() {
+            // Step 2
+            const annualExpenses = getNumericValue("annualExpenses");
+            document.getElementById("display-annualExpenses").textContent = formatCurrency(annualExpenses);
+            // Step 3
+            const ss = getNumericValue("socialSecurity");
+            const pension = getNumericValue("pension");
+            const annuity = getNumericValue("annuity");
+            const re = getNumericValue("realEstateIncome");
+            const other = getNumericValue("otherIncome");
+            const totalIncome = ss + pension + annuity + re + other;
+            document.getElementById("display-totalIncome").textContent = formatCurrency(totalIncome);
+            // Step 4
+            const gap = Math.max(annualExpenses - totalIncome, 0);
+            document.getElementById("display-gap").textContent = formatCurrency(gap);
+            // Step 5
+            let mult = getNumericValue("multiplier");
+            if (!mult || mult <= 0) mult = 25;
+            const portfolioToday = gap * mult;
+            document.getElementById("display-portfolioToday").textContent = formatCurrency(portfolioToday);
+            // Step 1 timing
+            const currentAge = parseNumberFromFormatted(document.getElementById("currentAge").value);
+            const retirementAge = parseNumberFromFormatted(document.getElementById("retirementAge").value);
+            const yearsToRetirement = Math.max(retirementAge - currentAge, 0);
+            document.getElementById("yearsToRetirement").value = yearsToRetirement ? formatInteger(yearsToRetirement) : "";
+            // Step 6 inflation
+            const infl = parseNumberFromFormatted(document.getElementById("inflationRate").value) / 100;
+            let portfolioInflated = portfolioToday;
+            if (portfolioToday > 0 && yearsToRetirement > 0 && infl > 0) {
+                portfolioInflated = portfolioToday * Math.pow(1 + infl, yearsToRetirement);
+            }
+            document.getElementById("display-portfolioInflated").textContent = formatCurrency(Math.round(portfolioInflated));
+            // Step 7 savings
+            const r = parseNumberFromFormatted(document.getElementById("assumedReturn").value) / 100;
+            const currentInv = getNumericValue("currentInvestments");
+            let annualNeeded = 0;
+            if (portfolioInflated > 0 && yearsToRetirement > 0) {
+                const FV = portfolioInflated;
+                const PV = currentInv;
+                const n = yearsToRetirement;
+                if (r > 0) {
+                    const g = Math.pow(1 + r, n);
+                    const num = FV - PV * g;
+                    const den = (g - 1) / r;
+                    annualNeeded = Math.max(num / den, 0);
+                } else {
+                    annualNeeded = Math.max((FV - PV) / n, 0);
+                }
+            }
+            const rMonthly = r > 0 ? Math.pow(1 + r, 1 / 12) - 1 : 0;
+            const nMonthly = yearsToRetirement * 12;
+            let monthlyNeeded = 0;
+            if (portfolioInflated > 0 && yearsToRetirement > 0) {
+                const FV = portfolioInflated;
+                const PV = currentInv;
+                if (rMonthly > 0) {
+                    const gM = Math.pow(1 + rMonthly, nMonthly);
+                    const numM = FV - PV * gM;
+                    const denM = (gM - 1) / rMonthly;
+                    monthlyNeeded = Math.max(numM / denM, 0);
+                } else {
+                    monthlyNeeded = Math.max((FV - PV) / nMonthly, 0);
+                }
+            }
+            document.getElementById("result-annual").textContent = formatCurrency(Math.round(annualNeeded));
+            document.getElementById("result-monthly").textContent = formatCurrency(Math.round(monthlyNeeded)) + " per month";
+        }
+        updateAll();
+    </script>
+</body>
+
+</html>
